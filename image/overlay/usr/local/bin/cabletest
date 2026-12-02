@@ -1,0 +1,28 @@
+#!/bin/bash
+# The cable tester. At boot, cabletest.service runs this full screen on tty1.
+# From the shell (Alt+F2) you can also run, for example:
+#   cabletest --text            plain-text quick test (add --wiggle 60 for a wiggle test)
+#   cabletest --dump            everything the tester sees, as JSON
+#   cabletest --sim wd19        practice against a simulated dock (wd19 wd15 tbdock pc2pc panel)
+export PYTHONPATH="/usr/lib/cabletest${PYTHONPATH:+:$PYTHONPATH}"
+export LANG="${LANG:-C.UTF-8}"
+
+if [ "$#" -gt 0 ] || [ "${CABLETEST_SERVICE:-}" != 1 ]; then
+    exec python3 -m cabletest "$@"
+fi
+
+# --- running as the boot service on tty1
+cabletest-font
+err=/run/cabletest-error.txt
+python3 -m cabletest 2>"$err"
+rc=$?
+[ "$rc" -eq 0 ] && exit 0
+logger -t cabletest -f "$err" 2>/dev/null
+printf '\033[0m\033[H\033[2J'
+echo "The cable tester stopped with an error (exit code $rc). Last lines:"
+echo
+tail -n 20 "$err"
+echo
+echo "It restarts in 20 seconds. Enter restarts it now; Alt+F2 opens a shell."
+read -r -t 20 _
+exit "$rc"

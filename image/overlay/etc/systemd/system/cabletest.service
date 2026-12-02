@@ -1,0 +1,29 @@
+# The cable tester, full screen on tty1 (the screen you see after boot).
+# /usr/local/bin/cabletest picks a font size for the screen and shows any crash
+# message before systemd restarts it.
+[Unit]
+Description=USB-C / Thunderbolt cable tester on tty1
+After=systemd-user-sessions.service systemd-udev-trigger.service getty-pre.target
+Before=getty.target
+Conflicts=getty@tty1.service
+# keep restarting, however often it fails
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Environment=CABLETEST_SERVICE=1 TERM=linux LANG=C.UTF-8 HOME=/root
+ExecStart=/usr/local/bin/cabletest
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+UtmpIdentifier=tty1
+UtmpMode=user
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

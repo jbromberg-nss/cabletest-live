@@ -1,0 +1,22 @@
+# Packages installed in the live system on top of Debian's "required" set.
+# image/build.py takes linux-image-amd64 and firmware-* from trixie-backports
+# when backports has them; everything else comes from trixie.
+
+# init, devices, console
+systemd systemd-sysv udev kmod dbus kbd console-setup-linux
+
+# live boot (stick is copied to RAM, so it can be pulled after boot)
+live-boot live-boot-initramfs-tools initramfs-tools zstd
+
+# kernel and firmware (GPU firmware is needed to drive the board's display)
+linux-image-amd64
+firmware-intel-graphics firmware-amd-graphics firmware-misc-nonfree
+
+# tester runtime
+python3 iperf3 iproute2 ethtool
+
+# diagnostics for the shell on Alt+F2
+pciutils usbutils libdrm-tests edid-decode procps psmisc less
+
+# stick maintenance; also used by image/build.py inside the chroot
+dosfstools mtools squashfs-tools fakeroot

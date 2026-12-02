@@ -1,0 +1,15 @@
+#!/bin/bash
+# Pick the console font for this screen: the largest Terminus size that still
+# leaves at least 100 x 30 characters (the tester's comfortable minimum).
+# Usage: cabletest-font [console]   (default: the current one)
+size=$(cat /sys/class/graphics/fb0/virtual_size 2>/dev/null) || exit 0
+w=${size%,*}; h=${size#*,}
+con=()
+[ -n "${1:-}" ] && con=(-C "$1")
+for f in 32x16 28x14 24x12 22x11 20x10; do
+    fh=${f%x*}; fw=${f#*x}
+    if [ $((w / fw)) -ge 100 ] && [ $((h / fh)) -ge 30 ]; then
+        exec setfont "${con[@]}" "/usr/share/consolefonts/Uni2-Terminus$f.psf.gz" 2>/dev/null
+    fi
+done
+exit 0

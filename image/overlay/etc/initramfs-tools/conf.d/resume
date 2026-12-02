@@ -1,0 +1,2 @@
+# Live system: never look for a hibernation image (the build host's swap would be picked otherwise).
+RESUME=none
