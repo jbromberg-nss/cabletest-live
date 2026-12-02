@@ -191,3 +191,8 @@ packages from deb.debian.org. Re-run it to pick up Debian updates.
 On a booted stick, Alt+F2 (or S in the tester) is a root shell. There,
 `cabletest --text`, `cabletest --dump` and `cabletest --sim wd19` work like in
 the simulator.
+
+## License
+
+MIT, see [LICENSE](LICENSE). That covers the code in this repo. The stick
+image also contains Debian packages, each under its own license.
